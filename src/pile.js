@@ -58,11 +58,10 @@ function hullOf(item) {
   return Vertices.hull(points);
 }
 
-// Build a rigid body for a sprite. `sprite` is attached as a plugin so the
-// renderer can draw it; `offset` is the sprite's top-left relative to the
-// body's centre of mass.
-export function makeBody(turn, x, y, { angle = 0, isStatic = false } = {}) {
-  const item = turn.item;
+// The rigid body of a sprite, physics only: nothing here touches the DOM, so
+// scripts/build-demo.mjs can stack a heap with it in Node. `offset` is the
+// sprite's top-left relative to the body's centre of mass.
+export function makeShape(item, x, y, { angle = 0, isStatic = false } = {}) {
   const hull = hullOf(item);
   const centre = Vertices.centre(hull);
   const body = Bodies.fromVertices(x, y, [hull], {
@@ -74,12 +73,19 @@ export function makeBody(turn, x, y, { angle = 0, isStatic = false } = {}) {
     density: 0.002,
     sleepThreshold: 60,
   });
-  body.plugin.turnId = turn.id;
   body.plugin.item = item;
-  body.plugin.sprite = renderSprite(item);
   body.plugin.offset = { x: -centre.x, y: -centre.y };
-  body.plugin.bornAt = performance.now();
   if (angle) Body.setAngle(body, angle);
+  return body;
+}
+
+// Build a rigid body for a sprite, with its bitmap attached as a plugin so the
+// renderer can draw it.
+export function makeBody(turn, x, y, opts) {
+  const body = makeShape(turn.item, x, y, opts);
+  body.plugin.turnId = turn.id;
+  body.plugin.sprite = renderSprite(turn.item);
+  body.plugin.bornAt = performance.now();
   return body;
 }
 

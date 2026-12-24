@@ -13,7 +13,9 @@ const DEMO_SPEED_S = 15; // demo mode makes no API calls, so it can drop faster
 // Display key from the URL (?key=...). Required by every API call.
 const DISPLAY_KEY = new URLSearchParams(window.location.search).get("key") || "";
 // ?key=DEMO plays a saved set of things (src/demo.json) in a shuffled, endless
-// loop. It never talks to the server, so nothing is generated or saved.
+// loop. It never talks to the server, so nothing is generated or saved. The set
+// is made by scripts/build-demo.mjs, which keeps only drawings whose captions
+// still make sense on a day other than the one they were drawn for.
 const DEMO = DISPLAY_KEY === "DEMO";
 const api = (path) => `${path}${path.includes("?") ? "&" : "?"}key=${encodeURIComponent(DISPLAY_KEY)}`;
 
@@ -853,9 +855,8 @@ function App() {
           demoItems = demo.items;
           // Start from the saved heap: the same pieces in the same places
           // every time, already filling the screen up to the heap line.
-          const art = demo.items.concat(demo.extras || []);
           for (const p of demo.pile || []) {
-            addPiece({ id: ++lastKnownId, item: art[p.item] }, p.x, p.y, { angle: p.angle });
+            if (demo.items[p.item]) addPiece({ id: ++lastKnownId, item: demo.items[p.item] }, p.x, p.y, { angle: p.angle });
           }
           reveal(); // the first new thing drops right away
           bg = targetBg.slice();

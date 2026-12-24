@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "start": "node server.js",
+    "demo": "node scripts/build-demo.mjs",
     "dev:vite": "vite",
     "dev:server": "node --watch server.js"
   },
