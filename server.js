@@ -18,7 +18,7 @@ const PORT = Number(process.env.PORT) || 3133;
 const MODEL = process.env.MODEL || "claude-sonnet-5-6";
 // Sonnet 5.6 can't turn thinking off, and left alone it thinks enough to triple
 // the cost of a drawing. NO_THINKING, at the end of the system prompt, stops nearly all of it.
-const THINKING = { "claude-sonnet-5-6": { type: "adaptive" }, "claude-sonnet-5-5": { type: "between_tools" } }[MODEL] || { type: "disabled" };
+const THINKING = { type: MODEL === "claude-sonnet-5-6" ? "adaptive" : "disabled" };
 const NO_THINKING =
   "Use zero thinking. Go on instinct and reply immediately. Even one line of thinking is too slow. The one exception is arithmetic that takes several steps: always work that out in your thinking, using only numbers. Your reply should still be complete. If you're missing information, look it up before you reply.";
 const DEFAULT_TURN_INTERVAL_MS = 300_000;
@@ -59,7 +59,6 @@ const MAX_TOKENS = 8000; // a full MAX_DRAW sprite is about 3000 output tokens, 
 // Dollars per million tokens, for the estimate in /api/status.
 const PRICES = {
   "claude-sonnet-5-6": { input: 2, output: 10, cacheRead: 0.1 },
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01 },
 };
 
